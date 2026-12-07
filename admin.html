@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jiya Boutique | Product Manager</title>
+<style>
+:root{--rose:#a85e69;--pink:#f8e9e8;--cream:#fffaf5;--ink:#34282b;--muted:#75696b;--line:#eadcda}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}.wrap{max-width:900px;margin:30px auto;padding:0 16px}.head{background:var(--pink);padding:25px;border-radius:12px;margin-bottom:20px}.brand{font: bold 25px Georgia,serif;letter-spacing:3px;color:var(--rose)}h1{font:normal 27px Georgia,serif;margin:12px 0 6px}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.6}.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:5px;background:white}.field.full{grid-column:1/-1}.sizes{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}.sizes label{display:flex;gap:5px;align-items:center}.btn{border:0;background:var(--rose);color:white;padding:12px 17px;border-radius:5px;cursor:pointer;font-size:13px}.btn.secondary{background:white;color:var(--rose);border:1px solid var(--rose)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.item{display:grid;grid-template-columns:65px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item img{width:65px;height:75px;object-fit:cover;background:var(--pink)}.item strong{font:normal 16px Georgia,serif}.item small{display:block;color:var(--muted);margin-top:5px}.item button{margin:3px}.danger{background:#fff;color:#a43f4b;border:1px solid #e6c7cb}.status{padding:10px;background:#f1f6ef;border-radius:5px;color:#365c36;font-size:12px;display:none;margin-top:12px}.warning{background:#fff4e5;padding:13px;border-radius:7px;color:#76552d;font-size:12px;line-height:1.6}.preview{width:55px;height:65px;object-fit:cover;background:var(--pink);display:none;margin-top:8px}@media(max-width:600px){.grid{grid-template-columns:1fr}.item{grid-template-columns:55px 1fr}.item>div:last-child{grid-column:2}.item img{width:55px;height:65px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="head"><div class="brand">JIYA BOUTIQUE</div><h1>Product Manager</h1><div class="muted">Owner page · Add, edit and remove products from your shop catalogue.</div></div>
+<div class="warning"><b>How this free version works:</b> Add or edit products here, then click <b>Download products.json</b>. Upload that downloaded file to your GitHub website repository and replace the old products.json. Your live shop will then show the updated products. This free static setup does not have an online database or private login.</div>
+<section class="card">
+<h2 style="font:normal 22px Georgia,serif;margin-top:0" id="formTitle">Add a new product</h2>
+<form id="productForm">
+<div class="grid">
+<div class="field"><label>Product name *</label><input id="name" required maxlength="70" placeholder="e.g. Floral Daily Wear Top"></div>
+<div class="field"><label>Category *</label><select id="category"><option>Tops</option><option>Kurtis</option><option>Dresses</option><option>Casual Wear</option></select></div>
+<div class="field"><label>Selling price (₹) *</label><input id="price" type="number" min="1" required placeholder="299"></div>
+<div class="field"><label>MRP / Old price (₹)</label><input id="oldPrice" type="number" min="0" placeholder="399"></div>
+<div class="field full"><label>Product photo URL *</label><input id="image" type="url" required placeholder="Paste a public image URL (https://...)"><img id="preview" class="preview" alt="Photo preview"></div>
+<div class="field full"><label>Label (optional)</label><input id="tag" maxlength="20" placeholder="New / Bestseller / Popular"></div>
+<div class="field full"><label>Available sizes</label><div class="sizes" id="sizes">
+<label><input type="checkbox" value="S" checked> S</label><label><input type="checkbox" value="M" checked> M</label><label><input type="checkbox" value="L" checked> L</label><label><input type="checkbox" value="XL" checked> XL</label><label><input type="checkbox" value="XXL" checked> XXL</label><label><input type="checkbox" value="3XL" checked> 3XL</label></div></div>
+</div>
+<div class="actions"><button class="btn" type="submit" id="saveBtn">Add product</button><button class="btn secondary" type="button" onclick="resetForm()">Clear</button></div>
+<div class="status" id="status"></div>
+</form></section>
+<section class="card"><h2 style="font:normal 22px Georgia,serif;margin-top:0">Your products</h2><div id="list" class="muted">Loading products...</div><div class="actions"><button class="btn" onclick="downloadProducts()">Download products.json</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Import products.json</button><input id="importFile" type="file" accept=".json,application/json" hidden></div><p class="hint">After downloading, upload the file to your GitHub repository and replace the existing <b>products.json</b>.</p></section>
+<p class="hint"><a href="./index.html">← Back to Jiya Boutique website</a></p>
+</main>
+<script>
+let products=[];let editingId=null;
+const $=id=>document.getElementById(id);
+async function init(){try{const r=await fetch("./products.json");if(!r.ok)throw 0;products=await r.json();render()}catch(e){$("list").textContent="Could not load products.json. Open this page from your published website or local web server."}}
+function render(){$("list").innerHTML=products.length?products.map(p=>`<div class="item"><img src="${esc(p.image)}" alt=""><div><strong>${esc(p.name)}</strong><small>${esc(p.category)} · ₹${p.price} · Sizes: ${(p.size||[]).join(", ")}</small></div><div><button class="btn secondary" onclick="editProduct(${p.id})">Edit</button><button class="btn danger" onclick="deleteProduct(${p.id})">Delete</button></div></div>`).join(""):"No products yet. Add your first product above."}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("image").addEventListener("input",()=>{const u=$("image").value.trim();$("preview").src=u;$("preview").style.display=u?"block":"none"});
+$("productForm").addEventListener("submit",e=>{e.preventDefault();const sizes=[...document.querySelectorAll('#sizes input:checked')].map(x=>x.value);if(!sizes.length){alert("Select at least one size.");return}
+const item={id:editingId??(Math.max(0,...products.map(p=>Number(p.id)||0))+1),name:$("name").value.trim(),category:$("category").value,price:Number($("price").value),oldPrice:Number($("oldPrice").value)||Number($("price").value),size:sizes,tag:$("tag").value.trim(),image:$("image").value.trim()};
+if(editingId===null)products.push(item);else products=products.map(p=>p.id===editingId?item:p);resetForm();render();$("status").textContent="Saved in this page. Now download products.json and upload it to your website to publish the change.";$("status").style.display="block"});
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editingId=id;$("formTitle").textContent="Edit product";$("saveBtn").textContent="Save changes";$("name").value=p.name;$("category").value=p.category;$("price").value=p.price;$("oldPrice").value=p.oldPrice??"";$("image").value=p.image;$("tag").value=p.tag??"";document.querySelectorAll('#sizes input').forEach(x=>x.checked=(p.size||[]).includes(x.value));$("preview").src=p.image;$("preview").style.display="block";window.scrollTo({top:0,behavior:"smooth"})}
+function deleteProduct(id){if(!confirm("Delete this product from your catalogue?"))return;products=products.filter(p=>p.id!==id);render()}
+function resetForm(){editingId=null;$("productForm").reset();$("formTitle").textContent="Add a new product";$("saveBtn").textContent="Add product";document.querySelectorAll('#sizes input').forEach(x=>x.checked=true);$("preview").style.display="none";$("status").style.display="none"}
+function downloadProducts(){const blob=new Blob([JSON.stringify(products,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="products.json";a.click();URL.revokeObjectURL(url)}
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw 0;products=data;render();alert("Products imported. Review them and download products.json when ready.")}catch(err){alert("That file is not a valid products.json file.")}e.target.value=""});
+init();
+</script></body></html>
